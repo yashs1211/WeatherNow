@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather App</title>
+  <link rel="shortcut icon" href="/icon-1main.png" type="image/x-icon">
+ <style>
+  body {font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  display: flex; justify-content: center;align-items: center;min-height: 100vh; margin: 0;background: #020024;
+background: linear-gradient(162deg, rgba(2, 0, 36, 1) 0%, rgba(9, 9, 121, 1) 16%, rgba(0, 212, 255, 1) 100%);}
+.weather-app {background-image: linear-gradient(10deg,#66cdf6,white);padding: 2em;border-radius: 15px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  width: 100%;max-width: 400px;text-align:center;}
+.search {display: flex;justify-content: center;margin-bottom: 1.5em;}
+.search-bar { border: 1px solid #ccc;padding: 0.8em; border-radius: 25px 0 0 25px; /* Rounded left side */font-size: 1rem; outline: none; width: 70%;}
+.search-button {border: none;background-image:linear-gradient(45deg,blue ,pink) ; color: white;padding: 0.8em 1.2em;border-radius: 0 30px 30px 0; /* Rounded right side */
+  cursor: pointer;font-size: 1rem;transition: background-color 0.3s ease;}
+.search-button:hover {background-image:linear-gradient(45deg,orange ,white) ;color: black;}
+.city-name {margin: 0.5em 0;font-size: 2rem;color: darkblue;}
+.weather-icon {width: 150px; height: 150px;  margin: 0.9em auto;border-radius: 100%;box-shadow: 0px 0px 30px gold;}
+.temperature {font-size: 3rem;font-weight: bold;margin: 0.2em 0; color: darkblue;}
+.description {font-size: 1.2rem;text-transform: capitalize;margin-top: 0;}
+.clear{ border: none; background-color: red; border-radius:5px; width: 100px; height: 30px; color: white;}
+.clear:hover{background-color: hsl(0, 99%, 35%); }
+
+</style>
+</head>
+<body>
+  <div class="weather-app">
+    <div class="search">
+      <input type="text" placeholder="Enter city name..." class="search-bar">
+      <button class="search-button">Search</button>
+    </div>
+    <div class="weather-display">
+      <h2 class="city-name">City Name</h2>
+      <!-- Placeholder icon -->
+      <img src="https://placehold.co/100x100/orange/white?text=Icon" alt="Weather Icon" class="weather-icon">
+      <p class="temperature">0°C</p>
+      <p class="description"> Sky Type </p>
+    </div><br>
+   <button class="clear" type="button" > Clear </button>
+  </div>
+<script>
+    const apiKey = '44527e01b8ad7d453a12716aca811917'; // IMPORTANT: Replace with your actual API key
+  
+    const searchBar = document.querySelector('.search-bar');
+    const searchButton = document.querySelector('.search-button');
+    const cityNameDisplay = document.querySelector('.city-name');
+    const weatherIcon = document.querySelector('.weather-icon');
+    const temperatureDisplay = document.querySelector('.temperature');
+    const descriptionDisplay = document.querySelector('.description');
+    const clear=document.querySelector('.clear');
+    searchButton.addEventListener('click', () => {
+      const city = searchBar.value;
+      if (city.trim()!=='') {
+        fetchWeather(city);
+      } else {
+        alert('Please enter a city name.');
+      }
+    });
+    clear.addEventListener('click',()=>{
+     searchBar.value='';
+     cityNameDisplay.textContent='City Name';
+     descriptionDisplay.textContent=' Sky Type ';
+     temperatureDisplay.textContent='0°C';
+
+    })
+    searchBar.addEventListener('keyup', (event) => {
+        if (event.key === 'Enter') {
+            searchButton.click();
+        }
+    });
+    async function fetchWeather(city) {
+      const apiUrl = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+      try {
+        const response = await fetch(apiUrl);
+        if (!response.ok) {
+          console.log('City not found. Please try again.');
+          return;
+        }
+        const data = await response.json();
+        updateWeatherUI(data);
+      } catch (error) {
+        console.error('Error fetching weather data:', error);
+        console.log('Failed to fetch weather data. Please check connection.');
+      }
+    }
+    function updateWeatherUI(data) {
+      const { name } = data;
+      const { temp } = data.main;
+      const { description, icon } = data.weather[0];
+      cityNameDisplay.textContent = name;
+      temperatureDisplay.textContent = `${Math.round(temp)}°C`;
+      descriptionDisplay.textContent = description;
+      const iconUrl = `https://openweathermap.org/img/wn/${icon}@2x.png`;
+      weatherIcon.src = iconUrl;
+      weatherIcon.alt = description;
+    }
+  </script>
+</body>
+</html>
